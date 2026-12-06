@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Keep preview delivery disabled at runtime, even if Netlify only exposes CONTEXT during the build.
+  env: {
+    MILAN_PREVIEW_BUILD: ["deploy-preview", "branch-deploy", "preview-server"].includes(process.env.CONTEXT ?? "") ? "true" : "false",
+  },
   async headers() {
     return [
       {

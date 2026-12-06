@@ -104,10 +104,10 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 md:flex-row">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-400">
             {`© ${year} Milan Webdesign – Arbon, Thurgau, Schweiz`}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-400">
             Alle Preise in CHF. MwSt. gemäss individuellem Angebot.
           </p>
         </div>

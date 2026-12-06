@@ -6,6 +6,7 @@ import CTASection from "@/components/CTASection";
 import { getPackageContactHref } from "@/lib/contact-packages";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/preise" },
   title: "Preise & Pakete – Webdesign Thurgau & Ostschweiz",
   description:
     "Transparente Webdesign-Preise für KMU in der Schweiz. Starter ab CHF 1'200, Business ab CHF 2'500, Premium ab CHF 4'500. Alle Preise als Richtwerte, kostenlose Offerte.",

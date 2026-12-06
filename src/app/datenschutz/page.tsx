@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/datenschutz" },
   title: {
     absolute: "Datenschutzerklärung | Milan Webdesign",
   },

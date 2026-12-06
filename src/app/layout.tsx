@@ -65,6 +65,9 @@ const jsonLd = {
   "@id": "https://milan-webdesign.ch/#business",
   name: "Milan Webdesign",
   url: "https://milan-webdesign.ch",
+  founder: { "@type": "Person", name: "Milan Jankovic" },
+  sameAs: ["https://www.instagram.com/milanwebdesign.ch"],
+  logo: "https://milan-webdesign.ch/brand/milan-logo-mark-512.png",
   email: "info@milan-webdesign.ch",
   description:
     "Professionelle Webseiten und Website-Relaunch für KMU in Arbon, Thurgau und der Ostschweiz.",
@@ -98,7 +101,7 @@ export default async function RootLayout({
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="de">
+    <html lang="de-CH">
       <head>
         <script
           nonce={nonce}
@@ -107,6 +110,9 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col text-slate-800 bg-white">
+        {process.env.MILAN_PREVIEW_BUILD === "true" && (
+          <p className="bg-blue-50 px-6 py-3 text-center text-sm text-navy">Vorschau: Nachrichten werden hier nicht versendet.</p>
+        )}
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[200] focus:bg-white focus:text-navy focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-semibold focus:shadow-lg"
@@ -114,7 +120,7 @@ export default async function RootLayout({
           Zum Hauptinhalt springen
         </a>
         <Header />
-        <main id="main-content" className="flex-1">
+        <main id="main-content" tabIndex={-1} className="flex-1">
           {children}
         </main>
         <Footer />

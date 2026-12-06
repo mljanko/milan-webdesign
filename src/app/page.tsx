@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import HomeHero from "@/components/HomeHero";
 import SectionTitle from "@/components/SectionTitle";
 import ServiceCard from "@/components/ServiceCard";
@@ -8,6 +9,7 @@ import CTASection from "@/components/CTASection";
 import { getPackageContactHref } from "@/lib/contact-packages";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: {
     absolute: "Milan Webdesign – Moderne Websites für KMU",
   },
@@ -223,6 +225,22 @@ export default function HomePage() {
     <>
       <HomeHero />
 
+      <section className="bg-surface px-6 py-16 md:py-20" aria-labelledby="milan-arbeitsweise">
+        <div className="mx-auto grid max-w-5xl items-center gap-8 md:grid-cols-[200px_1fr] md:gap-12">
+          <Image src="/images/milan-portrait.jpg" alt="Milan Jankovic, Ihr Ansprechpartner in Arbon" width={400} height={500} sizes="(min-width: 768px) 200px, 160px" className="mx-auto h-48 w-40 rounded-2xl object-cover object-[55%_38%] md:h-60 md:w-50" />
+          <div>
+            <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-accent">Persönlich mit Milan</p>
+            <h2 id="milan-arbeitsweise" className="mb-4 text-2xl font-bold text-navy md:text-3xl">Erst Ihren Betrieb verstehen. Dann die Website gestalten.</h2>
+            <p className="mb-4 leading-relaxed text-slate-600">Ich bin Milan Jankovic aus Arbon. Aus meiner praktischen Berufserfahrung kenne ich Handwerk, Bau und lokale Betriebe. Deshalb beginne ich mit Ihren Leistungen und den Fragen Ihrer Kunden.</p>
+            <p className="mb-5 leading-relaxed text-slate-600">Gemeinsam klären wir, welche Inhalte schon vorhanden sind und was ergänzt werden muss. Daraus entsteht eine Seitenstruktur mit einem klaren Weg zur Anfrage. Sie sehen die Umsetzung in einer Vorschau und können vor der Veröffentlichung Rückmeldung geben.</p>
+            <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-accent">
+              <Link href="/ueber-mich" className="hover:underline">Mehr über mich</Link>
+              <Link href="/referenzen" className="hover:underline">Designentscheidungen an Konzepten ansehen →</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Problem */}
       <section className="py-20 px-6 bg-white">
         <div className="max-w-5xl mx-auto">
@@ -378,7 +396,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {steps.map((step) => (
               <div key={step.number}>
-                <div className="text-5xl font-bold text-blue-200 mb-4 leading-none select-none">
+                <div className="text-5xl font-bold text-accent mb-4 leading-none select-none">
                   {step.number}
                 </div>
                 <h3 className="font-bold text-slate-900 mb-2">{step.title}</h3>

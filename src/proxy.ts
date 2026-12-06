@@ -31,6 +31,9 @@ export function proxy(request: NextRequest) {
   });
 
   response.headers.set("Content-Security-Policy", contentSecurityPolicy);
+  if (process.env.MILAN_PREVIEW_BUILD === "true" || process.env.CONTEXT === "deploy-preview" || process.env.CONTEXT === "branch-deploy") {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
 
   return response;
 }

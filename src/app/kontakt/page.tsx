@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
 import InstagramIcon from "@/components/InstagramIcon";
 import { getPackageOptionByParam } from "@/lib/contact-packages";
+import { getContactProject } from "@/lib/contact-projects";
 
 const instagramUrl = "https://www.instagram.com/milanwebdesign.ch";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/kontakt" },
   title: "Kontakt – Kostenlose Website-Prüfung anfragen",
   description:
     "Nehmen Sie Kontakt auf und erhalten Sie eine kostenlose, unverbindliche Website-Prüfung. Milan Webdesign – Arbon, Thurgau. Antwort in der Regel innert 24–48 Stunden.",
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 type KontaktPageProps = {
-  searchParams?: Promise<{ paket?: string | string[] }>;
+  searchParams?: Promise<{ paket?: string | string[]; referenz?: string | string[] }>;
 };
 
 export default async function KontaktPage({ searchParams }: KontaktPageProps) {
@@ -37,7 +39,8 @@ export default async function KontaktPage({ searchParams }: KontaktPageProps) {
   const paketParam = Array.isArray(params.paket) ? params.paket[0] : params.paket;
   const packageOption = getPackageOptionByParam(paketParam);
   const initialPackage = packageOption?.packageLabel ?? "";
-  const initialBudget = packageOption?.budget ?? "";
+  const projectParam = Array.isArray(params.referenz) ? params.referenz[0] : params.referenz;
+  const initialProject = getContactProject(projectParam)?.id ?? "";
 
   return (
     <>
@@ -53,6 +56,7 @@ export default async function KontaktPage({ searchParams }: KontaktPageProps) {
             Beschreiben Sie kurz Ihr Anliegen – ich melde mich in der Regel
             innert 24–48 Stunden bei Ihnen.
           </p>
+          <a href="#anfrage" className="mt-6 inline-flex rounded-xl bg-white px-6 py-3 font-semibold text-accent">Direkt zum Anfrageformular</a>
         </div>
       </section>
 
@@ -136,7 +140,7 @@ export default async function KontaktPage({ searchParams }: KontaktPageProps) {
                       <address className="not-italic text-slate-600">
                         Arbon, Thurgau
                         <br />
-                        <span className="text-slate-400">Ostschweiz, Schweiz</span>
+                        <span className="text-slate-600">Ostschweiz, Schweiz</span>
                       </address>
                     </div>
                   </div>
@@ -191,14 +195,14 @@ export default async function KontaktPage({ searchParams }: KontaktPageProps) {
               </div>
             </div>
 
-            <div className="lg:col-span-3">
+            <div id="anfrage" className="lg:col-span-3 scroll-mt-4">
               <h2 className="font-bold text-slate-900 text-lg mb-6">
                 Anfrage senden
               </h2>
               <ContactForm
-                key={`${initialPackage}-${initialBudget}`}
+                key={`${initialPackage}-${initialProject}`}
                 initialPackage={initialPackage}
-                initialBudget={initialBudget}
+                initialProject={initialProject}
               />
             </div>
           </div>
