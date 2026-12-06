@@ -5,6 +5,7 @@ import ServiceCard from "@/components/ServiceCard";
 import CTASection from "@/components/CTASection";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/leistungen" },
   title: "Leistungen – Webdesign & Website-Relaunch im Thurgau",
   description:
     "Website-Relaunch, neue Firmenwebseiten, Kontaktformulare und SEO für KMU in Arbon, Thurgau und der Ostschweiz. Persönlich, klar und zum fairen Preis.",

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { CONTACT_PROJECTS } from "@/lib/contact-projects";
+import { validateContact, type ContactErrors } from "@/lib/contact-validation";
 import {
   BUDGET_SELECT_OPTIONS,
   DEFAULT_BUDGET_OPTION,
@@ -24,10 +26,10 @@ const sendErrorMessage =
 
 export default function ContactForm({
   initialPackage = "",
-  initialBudget = "",
+  initialProject = "",
 }: {
   initialPackage?: string;
-  initialBudget?: string;
+  initialProject?: string;
 }) {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -35,16 +37,14 @@ export default function ContactForm({
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [selectedPackage, setSelectedPackage] = useState(initialPackage);
-  const [selectedBudget, setSelectedBudget] = useState(() =>
-    getInitialBudget(initialPackage, initialBudget)
-  );
+  const [selectedBudget, setSelectedBudget] = useState(DEFAULT_BUDGET_OPTION);
+  const [selectedProject, setSelectedProject] = useState(initialProject);
+  const [fieldErrors, setFieldErrors] = useState<ContactErrors>({});
+  const successRef = useRef<HTMLDivElement>(null);
 
   function handlePackageChange(e: React.ChangeEvent<HTMLSelectElement>) {
     const nextPackage = e.currentTarget.value;
-    const packageOption = getPackageOptionByLabel(nextPackage);
-
     setSelectedPackage(nextPackage);
-    setSelectedBudget(packageOption?.budget ?? DEFAULT_BUDGET_OPTION);
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -52,21 +52,15 @@ export default function ContactForm({
     setErrorMsg("");
 
     const form = e.currentTarget;
-    const validationErrors = validateRequiredFields(name, email, message);
+    const values = new FormData(form);
+    const validationErrors = validateContact({ name, email, nachricht: message, website: String(values.get("website") ?? "") });
+    setFieldErrors(validationErrors);
 
-    if (validationErrors.length > 0) {
-      console.warn("[contact] Frontend validation failed", {
-        errors: validationErrors,
-        values: {
-          hasName: Boolean(name.trim()),
-          email: email.trim(),
-          hasMessage: Boolean(message.trim()),
-          paket: selectedPackage,
-          budget: selectedBudget,
-        },
-      });
-      setErrorMsg(validationErrors.join(" "));
+    if (Object.keys(validationErrors).length > 0) {
+      setErrorMsg("Bitte prüfen Sie die markierten Felder. Ihre Eingaben bleiben erhalten.");
       setStatus("error");
+      const firstField = Object.keys(validationErrors)[0];
+      (form.elements.namedItem(firstField) as HTMLElement | null)?.focus();
       return;
     }
 
@@ -79,6 +73,7 @@ export default function ContactForm({
       email: email.trim(),
       paket: selectedPackage,
       budget: selectedBudget,
+      referenz: selectedProject,
       nachricht: message.trim(),
     };
 
@@ -94,7 +89,7 @@ export default function ContactForm({
 
       if (res.ok) {
         setStatus("success");
-        form.reset();
+        requestAnimationFrame(() => successRef.current?.focus());
       } else {
         const json = await res.json().catch(() => ({}));
         console.error("[contact] API submission failed", {
@@ -115,7 +110,7 @@ export default function ContactForm({
 
   if (status === "success") {
     return (
-      <div className="bg-blue-50 border border-blue-100 rounded-2xl p-10 text-center">
+      <div ref={successRef} tabIndex={-1} role="status" className="bg-blue-50 border border-blue-100 rounded-2xl p-10 text-center">
         <div className="w-14 h-14 bg-accent rounded-full flex items-center justify-center mx-auto mb-5">
           <svg
             className="w-7 h-7 text-white"
@@ -155,12 +150,16 @@ export default function ContactForm({
   const fieldClass =
     "w-full border border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-accent transition-colors bg-white";
   const selectedPackageOption = getPackageOptionByLabel(selectedPackage);
-  const visibleBudgets = selectedPackageOption
-    ? [selectedPackageOption.budget]
-    : BUDGET_SELECT_OPTIONS;
+  const fieldA11y = (field: keyof ContactErrors) => ({
+    "aria-invalid": Boolean(fieldErrors[field]),
+    "aria-describedby": fieldErrors[field] ? `${field}-error` : undefined,
+  });
+  const fieldError = (field: keyof ContactErrors) => fieldErrors[field] ? (
+    <p id={`${field}-error`} className="mt-2 text-sm text-red-700">{fieldErrors[field]}</p>
+  ) : null;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+    <form onSubmit={handleSubmit} className="relative space-y-5" noValidate aria-busy={status === "loading"}>
       <div
         className="pointer-events-none absolute -left-[9999px] top-auto h-px w-px overflow-hidden opacity-0"
         aria-hidden="true"
@@ -187,82 +186,6 @@ export default function ContactForm({
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div>
-          <label
-            htmlFor="name"
-            className="block text-sm font-medium text-slate-700 mb-1.5"
-          >
-            Name <span className="text-accent">*</span>
-          </label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            required
-            autoComplete="name"
-            className={fieldClass}
-            placeholder="Max Mustermann"
-            value={name}
-            onChange={(e) => setName(e.currentTarget.value)}
-          />
-        </div>
-        <div>
-          <label
-            htmlFor="firma"
-            className="block text-sm font-medium text-slate-700 mb-1.5"
-          >
-            Firma
-          </label>
-          <input
-            id="firma"
-            name="firma"
-            type="text"
-            autoComplete="organization"
-            className={fieldClass}
-            placeholder="Musterfirma GmbH"
-          />
-        </div>
-      </div>
-
-      <div>
-        <label
-          htmlFor="email"
-          className="block text-sm font-medium text-slate-700 mb-1.5"
-        >
-          E-Mail <span className="text-accent">*</span>
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="text"
-          inputMode="email"
-          required
-          autoComplete="email"
-          className={fieldClass}
-          placeholder="max@musterfirma.ch"
-          value={email}
-          onChange={(e) => setEmail(e.currentTarget.value)}
-        />
-      </div>
-
-      <div>
-        <label
-          htmlFor="website"
-          className="block text-sm font-medium text-slate-700 mb-1.5"
-        >
-          Aktuelle Webseite
-        </label>
-        <input
-          id="website"
-          name="website"
-          type="url"
-          autoComplete="url"
-          className={fieldClass}
-          placeholder="https://www.meinefirma.ch"
-        />
-      </div>
-
       <div>
         <label
           htmlFor="paket"
@@ -284,6 +207,110 @@ export default function ContactForm({
             </option>
           ))}
         </select>
+        {selectedPackageOption && (
+          <p className="mt-3 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-navy">
+            <strong>Paket-Richtpreis: {selectedPackageOption.price}</strong><br />
+            Der genaue Umfang und Preis werden in der Offerte vereinbart. Eine eigene Budgetangabe ist freiwillig.
+          </p>
+        )}
+      </div>
+
+      <div>
+        <label htmlFor="referenz" className="mb-1.5 block text-sm font-medium text-slate-700">
+          Ihr Interesse am Konzept (optional)
+        </label>
+        <select id="referenz" name="referenz" className={fieldClass} value={selectedProject} onChange={(e) => setSelectedProject(e.currentTarget.value)} aria-describedby="referenz-hint">
+          <option value="">Kein Konzeptbezug</option>
+          {CONTACT_PROJECTS.map((project) => <option key={project.id} value={project.id}>{project.label}</option>)}
+        </select>
+        <p id="referenz-hint" className="mt-2 text-sm text-slate-500">Sie können das Beispiel ändern oder den Bezug mit «Kein Konzeptbezug» entfernen.</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div>
+          <label
+            htmlFor="name"
+            className="block text-sm font-medium text-slate-700 mb-1.5"
+          >
+            Name <span className="text-accent">*</span>
+          </label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            required
+            maxLength={150}
+            {...fieldA11y("name")}
+            autoComplete="name"
+            className={fieldClass}
+            placeholder="Max Mustermann"
+            value={name}
+            onChange={(e) => setName(e.currentTarget.value)}
+          />
+          {fieldError("name")}
+        </div>
+        <div>
+          <label
+            htmlFor="firma"
+            className="block text-sm font-medium text-slate-700 mb-1.5"
+          >
+            Firma
+          </label>
+          <input
+            id="firma"
+            name="firma"
+            type="text"
+            autoComplete="organization"
+            maxLength={200}
+            className={fieldClass}
+            placeholder="Musterfirma GmbH"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label
+          htmlFor="email"
+          className="block text-sm font-medium text-slate-700 mb-1.5"
+        >
+          E-Mail <span className="text-accent">*</span>
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          inputMode="email"
+          maxLength={254}
+          {...fieldA11y("email")}
+          required
+          autoComplete="email"
+          className={fieldClass}
+          placeholder="max@musterfirma.ch"
+          value={email}
+          onChange={(e) => setEmail(e.currentTarget.value)}
+        />
+        {fieldError("email")}
+      </div>
+
+      <div>
+        <label
+          htmlFor="website"
+          className="block text-sm font-medium text-slate-700 mb-1.5"
+        >
+          Aktuelle Webseite
+        </label>
+        <input
+          id="website"
+          name="website"
+          type="text"
+          inputMode="url"
+          maxLength={2048}
+          {...fieldA11y("website")}
+          autoComplete="url"
+          className={fieldClass}
+          placeholder="https://www.meinefirma.ch"
+        />
+        {fieldError("website")}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -316,13 +343,16 @@ export default function ContactForm({
             className={fieldClass}
             value={selectedBudget}
             onChange={(e) => setSelectedBudget(e.currentTarget.value)}
+            aria-describedby="budget-hint"
           >
-            {visibleBudgets.map((b) => (
+            <option value="">Noch nicht festgelegt / keine Angabe</option>
+            {BUDGET_SELECT_OPTIONS.map((b) => (
               <option key={b} value={b}>
                 {b}
               </option>
             ))}
           </select>
+          <p id="budget-hint" className="mt-2 text-sm text-slate-500">Ihr eigener Budgetrahmen, unabhängig vom gewählten Paket.</p>
         </div>
       </div>
 
@@ -337,12 +367,15 @@ export default function ContactForm({
           id="nachricht"
           name="nachricht"
           required
+          maxLength={10000}
+          {...fieldA11y("nachricht")}
           rows={5}
-          className={`${fieldClass} resize-none`}
+          className={`${fieldClass} resize-y`}
           placeholder="Beschreiben Sie kurz, was Sie sich vorstellen ..."
           value={message}
           onChange={(e) => setMessage(e.currentTarget.value)}
         />
+        {fieldError("nachricht")}
       </div>
 
       {status === "error" && (
@@ -363,43 +396,17 @@ export default function ContactForm({
       </button>
 
       <p className="text-xs text-slate-500 text-center">
+        Ihre Anfrage ist unverbindlich. Informationen zum Umgang mit Ihren Angaben finden Sie im{" "}
+        <a href="/datenschutz" className="text-accent underline underline-offset-2">Datenschutz</a>.
+        <br />
         Alternativ direkt per E-Mail:{" "}
         <a
           href="mailto:info@milan-webdesign.ch"
-          className="text-accent hover:underline"
+          className="text-accent underline underline-offset-2"
         >
           info@milan-webdesign.ch
         </a>
       </p>
     </form>
   );
-}
-
-function getInitialBudget(packageLabel: string, fallbackBudget: string) {
-  return (
-    getPackageOptionByLabel(packageLabel)?.budget ||
-    fallbackBudget ||
-    DEFAULT_BUDGET_OPTION
-  );
-}
-
-function validateRequiredFields(name: string, email: string, message: string) {
-  const errors: string[] = [];
-  const trimmedEmail = email.trim();
-
-  if (!name.trim()) {
-    errors.push("Bitte geben Sie Ihren Namen ein.");
-  }
-
-  if (!trimmedEmail) {
-    errors.push("Bitte geben Sie Ihre E-Mail-Adresse ein.");
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-    errors.push("Bitte geben Sie eine gültige E-Mail-Adresse ein.");
-  }
-
-  if (!message.trim()) {
-    errors.push("Bitte schreiben Sie eine kurze Nachricht.");
-  }
-
-  return errors;
 }

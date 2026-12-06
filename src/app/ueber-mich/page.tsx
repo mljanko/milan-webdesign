@@ -8,6 +8,7 @@ import CTASection from "@/components/CTASection";
 const instagramUrl = "https://www.instagram.com/milanwebdesign.ch";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/ueber-mich" },
   title: "Über mich – Webdesigner in Arbon & Thurgau",
   description:
     "Milan Jankovic unterstützt kleine KMU mit Webdesign in Arbon, Thurgau und der Ostschweiz. Persönliche Webseiten für KMU, fair und verständlich umgesetzt.",

@@ -5,6 +5,7 @@ import DemoProjectCard from "@/components/DemoProjectCard";
 import CTASection from "@/components/CTASection";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/referenzen" },
   title: {
     absolute: "Referenzen & Konzeptbeispiele | Milan Webdesign",
   },
@@ -31,6 +32,12 @@ export const metadata: Metadata = {
 
 const demoProjects = [
   {
+    id: "handwerk",
+    decisions: [
+      { title: "Leistung zuerst", reason: "Eine kurze Leistungsübersicht hilft Besuchern zu erkennen, ob der Betrieb ihre Aufgabe übernehmen kann." },
+      { title: "Arbeiten sichtbar machen", reason: "Bilder geplanter Arbeitsbeispiele geben der Leistung einen konkreten Rahmen. In einem Kundenprojekt kommen hier ausschliesslich echte, freigegebene Arbeiten zum Einsatz." },
+      { title: "Anfrage mit Ausgangspunkt", reason: "Der Anfrage-Link nimmt das Handwerk-Konzept mit. Besucher können den Bezug im Formular ändern oder entfernen." },
+    ],
     category: "Handwerk",
     title: "Konzept für einen Handwerksbetrieb",
     description:
@@ -42,6 +49,12 @@ const demoProjects = [
     imageAlt: "Konzept-Mockup für eine Handwerker-Webseite",
   },
   {
+    id: "garage",
+    decisions: [
+      { title: "Services klar benennen", reason: "Eine gegliederte Serviceübersicht erleichtert die Suche nach dem passenden Werkstattangebot." },
+      { title: "Besuch vorbereiten", reason: "Standort und Öffnungszeiten gehören zu den vorgesehenen Kerninformationen, damit die nächste Kontaktaufnahme einfacher wird." },
+      { title: "Terminwunsch statt Buchungsversprechen", reason: "Das Konzept führt zu einer unverbindlichen Anfrage. Eine verbindliche Terminbuchung wird damit nicht vorgetäuscht." },
+    ],
     category: "Automobil",
     title: "Konzept für eine Garage",
     description:
@@ -58,6 +71,12 @@ const demoProjects = [
     imageAlt: "Konzept-Mockup für eine Garage-Webseite",
   },
   {
+    id: "gartenbau",
+    decisions: [
+      { title: "Arbeiten als Einstieg", reason: "Die Bildsprache soll zeigen, welche Art von Gartenarbeiten gemeint ist. Das Mockup dient zur Illustration und belegt keine ausgeführten Kundenprojekte." },
+      { title: "Leistungen ordnen", reason: "Die geplante Gliederung nach Leistungen hilft Privat- und Gewerbekunden, ihr Anliegen einzuordnen." },
+      { title: "Kontext mitnehmen", reason: "Der Anfrage-Link übernimmt das Gartenbau-Konzept. Im Formular bleibt Platz für die eigenen Wünsche, ohne einen Leistungsumfang vorzugeben." },
+    ],
     category: "Gartenbau",
     title: "Konzept für einen Gartenbau-Betrieb",
     description:
@@ -76,7 +95,7 @@ export default function ReferenzenPage() {
       <Hero
         label="Referenzen"
         headline="Klare Webseiten für verschiedene Branchen"
-        subheadline="Die folgenden Konzepte zeigen, wie moderne Webseiten für typische KMU-Branchen aussehen könnten. Echte Kundenprojekte werden laufend ergänzt."
+        subheadline="Die folgenden Konzepte zeigen mögliche Webseiten für typische KMU-Branchen. Zu jedem Beispiel erläutere ich den Aufbau und den Weg zur Anfrage."
         primaryCta={{ label: "Eigenes Projekt anfragen", href: "/kontakt" }}
       />
 
@@ -99,6 +118,8 @@ export default function ReferenzenPage() {
             {demoProjects.map((project) => (
               <DemoProjectCard
                 key={project.title}
+                id={project.id}
+                decisions={project.decisions}
                 category={project.category}
                 title={project.title}
                 description={project.description}

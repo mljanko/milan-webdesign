@@ -1,23 +1,22 @@
 export const PACKAGE_BUDGET_OPTIONS = {
   starter: {
     packageLabel: "Starter Website",
-    budget: "ab CHF 1'200 (Starter)",
+    price: "ab CHF 1'200",
   },
   business: {
     packageLabel: "Business Website",
-    budget: "ab CHF 2'500 (Business)",
+    price: "ab CHF 2'500",
   },
   premium: {
     packageLabel: "Premium Website",
-    budget: "ab CHF 4'500 (Premium)",
+    price: "ab CHF 4'500",
   },
 } as const;
 
 export type PackageParam = keyof typeof PACKAGE_BUDGET_OPTIONS;
 
 export const INDIVIDUAL_PACKAGE_LABEL = "Individuelle Anfrage";
-export const DEFAULT_BUDGET_OPTION = "Noch nicht sicher";
-export const OPEN_BUDGET_OPTION = "Noch offen";
+export const DEFAULT_BUDGET_OPTION = "";
 
 export const PACKAGE_BUDGET_OPTION_LIST = Object.entries(
   PACKAGE_BUDGET_OPTIONS
@@ -32,9 +31,10 @@ export const PACKAGE_SELECT_OPTIONS = [
 ];
 
 export const BUDGET_SELECT_OPTIONS = [
-  DEFAULT_BUDGET_OPTION,
-  OPEN_BUDGET_OPTION,
-  ...PACKAGE_BUDGET_OPTION_LIST.map((option) => option.budget),
+  "Bis CHF 1'500",
+  "CHF 1'500–3'000",
+  "CHF 3'000–5'000",
+  "Über CHF 5'000",
 ];
 
 export function getPackageOptionByParam(param?: string) {

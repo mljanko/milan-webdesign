@@ -1,7 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { getProjectContactHref } from "@/lib/contact-projects";
 
 interface DemoProjectCardProps {
+  id: string;
+  decisions: { title: string; reason: string }[];
   category: string;
   title: string;
   description: string;
@@ -12,6 +15,8 @@ interface DemoProjectCardProps {
 }
 
 export default function DemoProjectCard({
+  id,
+  decisions,
   category,
   title,
   description,
@@ -45,6 +50,15 @@ export default function DemoProjectCard({
         <p className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm font-medium leading-relaxed text-navy">
           {benefit}
         </p>
+        <h4 className="mb-3 text-sm font-bold text-slate-900">Warum dieser Aufbau?</h4>
+        <dl className="mb-6 space-y-4 text-sm leading-relaxed">
+          {decisions.map((decision) => (
+            <div key={decision.title}>
+              <dt className="font-semibold text-slate-800">{decision.title}</dt>
+              <dd className="mt-1 text-slate-600">{decision.reason}</dd>
+            </div>
+          ))}
+        </dl>
         <div className="mb-6 flex flex-wrap gap-2">
           {tags.map((tag) => (
             <span
@@ -56,7 +70,8 @@ export default function DemoProjectCard({
           ))}
         </div>
         <Link
-          href="/kontakt"
+          href={getProjectContactHref(id)}
+          aria-label={`Ähnliches Projekt anfragen: ${title}`}
           className="mt-auto inline-flex items-center justify-center rounded-xl border border-blue-100 bg-white px-4 py-3 text-sm font-semibold text-accent transition-colors hover:border-accent hover:bg-blue-50"
         >
           Ähnliches Projekt anfragen

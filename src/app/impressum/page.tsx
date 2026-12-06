@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/impressum" },
   title: "Impressum",
   description: "Impressum von Milan Webdesign - Angaben gemäss Schweizer Recht.",
 };
