@@ -25,7 +25,9 @@ test("contact processing uses a stubbed email provider; no outgoing network", as
       assert.match(String(email.text), /Paket-Richtpreis: ab CHF 2'500/);
       assert.match(String(email.text), /Eigenes Budget \(optional\): Keine Angabe/);
       assert.match(String(email.text), /Interesse am Konzept: Gartenbau-Konzept/);
-      assert.equal(email.reply_to, "test@example.com");
+      assert.equal(Object.hasOwn(email, "reply_to"), false);
+      assert.ok(String(email.html).includes('href="mailto:test@example.com"'));
+      assert.ok(String(email.text).includes("E-Mail: test@example.com"));
     });
     await t.test("chosen budget survives package selection; user text is escaped", async () => {
       assert.equal((await POST(request({ ...valid, budget: "Bis CHF 1'500", name: "<b>Test</b>" }))).status, 200);

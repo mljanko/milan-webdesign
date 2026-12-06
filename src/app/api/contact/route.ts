@@ -144,7 +144,6 @@ export async function POST(req: NextRequest) {
     const { error } = await resend.emails.send({
       from: FROM,
       to: TO,
-      replyTo: email,
       subject,
       html,
       text: plainText,
