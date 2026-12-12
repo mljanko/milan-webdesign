@@ -138,6 +138,19 @@ export default function DatenschutzPage() {
             </p>
           </Section>
 
+          <Section title="Website-Vorschlag für Schweizer KMU">
+            <p>
+              Wenn Sie einen Website-Vorschlag anfragen, bereitet die Seite eine E-Mail mit Ihrer Firmen-UID
+              und dem Einwilligungstext vor. Wenn Sie die E-Mail von Ihrer Firmenadresse senden, verarbeitet
+              Milan Webdesign die Adresse, die UID, den Einwilligungstext und den Eingang der Nachricht.
+              Die Einwilligung wird als Beleg im lokalen System gespeichert.
+            </p>
+            <p>
+              Diese Angaben dienen der Bearbeitung Ihrer Anfrage und der einmaligen Zusendung eines Website-Vorschlags.
+              Sie können Ihre Einwilligung jederzeit per E-Mail an info@milan-webdesign.ch mit dem Betreff «Abmelden» widerrufen.
+            </p>
+          </Section>
+
           <Section title="E-Mail-Versand über Resend">
             <p>
               Für den Versand und die Zustellung von Kontaktformular-Anfragen
