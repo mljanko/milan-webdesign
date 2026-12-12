@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ContactForm from "@/components/ContactForm";
 import InstagramIcon from "@/components/InstagramIcon";
 import { getPackageOptionByParam } from "@/lib/contact-packages";
@@ -182,6 +183,9 @@ export default async function KontaktPage({ searchParams }: KontaktPageProps) {
                   schaue sie mir unverbindlich an und teile Ihnen mit, was man
                   konkret verbessern könnte.
                 </p>
+                <Link href="/website-vorschlag" className="mt-4 inline-flex font-semibold text-accent underline">
+                  Website-Vorschlag für Ihr KMU anfragen
+                </Link>
               </div>
 
               <div className="bg-blue-50 rounded-2xl p-6 border border-blue-100">
